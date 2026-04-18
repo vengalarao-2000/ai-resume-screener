@@ -4,15 +4,15 @@ from datetime import timedelta
 from google.cloud import storage
 from google.oauth2 import service_account
 
-credentials = None
-credentials_path = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
+SIGNING_KEY_PATH = os.getenv("SIGNING_KEY_PATH")
 
-if credentials_path:
-    credentials = service_account.Credentials.from_service_account_file(
-        credentials_path
+if SIGNING_KEY_PATH:
+    signing_credentials = service_account.Credentials.from_service_account_file(
+        SIGNING_KEY_PATH
     )
-    storage_client = storage.Client(credentials=credentials)
+    storage_client = storage.Client(credentials=signing_credentials)
 else:
+    signing_credentials = None
     storage_client = storage.Client()
 
 
@@ -27,8 +27,8 @@ def generate_upload_url(bucket_name, object_name, content_type="application/pdf"
         "content_type": content_type,
     }
 
-    if credentials is not None:
-        kwargs["credentials"] = credentials
+    if signing_credentials is not None:
+        kwargs["credentials"] = signing_credentials
 
     return blob.generate_signed_url(**kwargs)
 

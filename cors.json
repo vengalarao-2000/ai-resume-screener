@@ -2,7 +2,9 @@
     {
         "origin": [
             "http://localhost:5173",
-            "http://127.0.0.1:5173"
+            "http://127.0.0.1:5173",
+            "https://resume-screener-app-4.web.app",
+            "https://resume-screener-app-4.firebaseapp.com"
         ],
         "method": [
             "GET",

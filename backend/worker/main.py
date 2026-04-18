@@ -66,10 +66,19 @@ async def process_resume_event(request: Request):
     try:
         body = await request.json()
 
-        data = body.get("data", {})
-        bucket = data.get("bucket")
-        object_name = data.get("name")
+        # Support both:
+        # 1) manual local payload: {"data": {"bucket": "...", "name": "..."}}
+        # 2) Eventarc Cloud Storage payload: {"bucket": "...", "name": "...", ...}
+        data = body.get("data") if isinstance(body, dict) else None
 
+        if isinstance(data, dict):
+            bucket = data.get("bucket")
+            object_name = data.get("name")
+        else:
+            bucket = body.get("bucket") if isinstance(body, dict) else None
+            object_name = body.get("name") if isinstance(body, dict) else None
+
+        print(f"[Worker] Full incoming body: {body}")
         print(f"[Worker] Incoming event bucket={bucket}, object={object_name}")
 
         if not bucket or not object_name:
@@ -125,7 +134,6 @@ async def process_resume_event(request: Request):
 
         candidate_phone = candidate_info.get("candidatePhone")
 
-        # Update resume metadata with parsed values
         update_resume_metadata(
             resume_id=resume_id,
             candidate_name=candidate_name,
